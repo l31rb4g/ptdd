@@ -1,0 +1,14 @@
+# ambientes virtuais
+env/
+.venv/
+venv/
+
+# python
+__pycache__/
+*.py[cod]
+
+# editores / sistema
+.DS_Store
+.idea/
+.vscode/
+*.swp

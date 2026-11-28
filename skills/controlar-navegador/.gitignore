@@ -1,0 +1,7 @@
+env/
+
+# Perfil legado de versões antigas (o estado atual fica no diretório XDG)
+perfil/
+
+# Bytecode
+__pycache__/
