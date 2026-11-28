@@ -40,7 +40,7 @@ O problema não é o agente. É que a documentação sempre foi passiva.
 
 ### 1. Descritivo, não imperativo
 
-O prompt comum é uma ordem: *"como administrador, quero um botão de exportar..."*. É imperativo e descartável — vale até ser executado, e morre no instante seguinte.
+O prompt comum é uma ordem: *"quero um botão de exportar..."*. É imperativo e descartável — vale até ser executado, e morre no instante seguinte.
 
 A spec não manda nada. Descreve o que o sistema **é agora**:
 
