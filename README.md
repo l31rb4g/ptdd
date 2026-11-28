@@ -25,12 +25,14 @@ A spec vem antes. Ela dita as regras. O código corre atrás para cumpri-las. E 
 
 ---
 
-## Para quem é
+## Você já viu este filme
 
-- Para quem já viu o agente "consertar" a spec para ela bater com o que ele fez
-- Para quem escreve spec e assiste ela envelhecer: documentação de algo que o sistema não faz mais
-- Para quem quer saber **o que** o sistema deve fazer sem abrir o código
-- Para quem quer que a decisão de hoje ainda exista daqui a mil commits
+- Pediu uma mudança, o agente entregou — e "ajustou" a spec para ela bater com o que ele fez
+- Escreveu a spec com cuidado, e seis meses depois ela documenta um sistema que não existe mais
+- Abriu o código para descobrir o que o sistema deveria fazer, porque não havia outro lugar para perguntar
+- Perdeu a discussão de ontem: a decisão ficou na conversa, e a conversa fechou
+
+O problema não é o agente. É que a documentação sempre foi passiva.
 
 ---
 
