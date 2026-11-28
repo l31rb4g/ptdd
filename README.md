@@ -21,7 +21,7 @@ A spec vem antes. Ela dita as regras. O código corre atrás para cumpri-las. E 
 | Dono da verdade | o código | a spec |
 | Quando divergem | a doc se ajusta | o código se ajusta |
 
-É uma pasta `specs/` na raiz do projeto. Cada arquivo descreve um artefato em bullets curtos, no presente do indicativo. Sem história de usuário, sem ticket, sem prazo, sem critério de aceite à parte. O critério de aceite é a própria spec: o código bate com ela, ou não está implementado.
+É uma pasta `specs/` na raiz do projeto. Cada arquivo descreve um artefato em bullets curtos: o comportamento no presente do indicativo, a invariante absoluta em infinitivo atemporal. Sem história de usuário, sem ticket, sem prazo, sem critério de aceite à parte. O critério de aceite é a própria spec: o código bate com ela, ou não está implementado.
 
 ---
 
@@ -50,7 +50,7 @@ A spec não manda nada. Descreve o que o sistema **é agora**:
 - O usuário informa o e-mail e recebe um código de acesso
 ```
 
-Não "implemente 3 etapas", não "lembre-se de filtrar por conta". Se a regra, lida em voz alta, soa como pedido, está escrita errado.
+Não "implemente 3 etapas", não "lembre-se de filtrar por conta". A diferença não é a gramática: é que nenhum bullet se dirige a alguém. `O sistema NUNCA exibe` afirma um fato; `NUNCA exibir` declara uma norma atemporal; `Implemente a validação` é um pedido.
 
 | Prompt em história ou tarefa | Spec |
 |---|---|
@@ -144,6 +144,8 @@ Monitorar o estado de uma página.
 
 Uma frase por regra. Indentação de 2 espaços. `###` para subdividir. É markdown comum — lê-se no GitHub, no editor, no `git diff` e no agente.
 
+`## Objetivo` é a exceção: ali o infinitivo é o padrão, porque descreve um propósito, não uma regra. Fora dele, comportamento observável pede sujeito e tempo (`A lightbox é exibida`); invariante absoluta pode ficar atemporal (`NUNCA exibir dados de outra conta`).
+
 O formato completo — nomes de arquivo, seções canônicas, perfis, como escrever cada bullet — está em [docs/formato.md](docs/formato.md).
 
 ---
@@ -172,7 +174,7 @@ Diff vazio = não há nada para implementar. A resposta certa é **perguntar**, 
 ## As regras do método
 
 - A fonte da verdade é `specs/` — e ela **nunca** é editada pelo agente que implementa
-- As specs descrevem o funcionamento atual do sistema, no presente do indicativo — nunca o passado, nunca o futuro
+- As specs descrevem o funcionamento atual do sistema: comportamento no presente do indicativo, invariante absoluta em infinitivo atemporal — nunca o passado, nunca o futuro
 - As specs não dão instruções ao agente nem têm formato de história ou de tarefa
 - Se o código e a spec divergem, quem muda é o código
 - A spec guarda o presente. Diff, histórico e changelog são do git — nunca duplicados na spec
@@ -189,8 +191,8 @@ FALHA specs/Pagina.spec  (2 blocos, 0 movidos)
 
 VIOLADO
   specs/Pagina.spec:
-         - DESAPARECEU (na baseline): - Não permitir dois nomes iguais
-         - APARECEU (não estava na baseline): - Não permitir dois nomes igual
+         - DESAPARECEU (na baseline): - NUNCA permitir dois nomes iguais
+         - APARECEU (não estava na baseline): - NUNCA permitir dois nomes igual
 
   1 bloco alterado/removido   1 bloco criado   0 problemas de estrutura
   Reverta: um bullet nunca muda de texto, só de lugar.

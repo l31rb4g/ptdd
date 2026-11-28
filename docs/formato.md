@@ -116,7 +116,7 @@ Duas observações sobre esse catálogo:
 
 ## Como escrever os bullets
 
-- **Um bullet = uma regra verificável.** Frase direta, declarativa ou imperativa: "Deve exibir...", "Não pode ser fechado", "A altura deve respeitar o grid".
+- **Um bullet = uma regra verificável.** Frase direta, sem destinatário. Comportamento observável no presente do indicativo ("A lightbox é exibida", "O sistema não permite dois nomes iguais"); invariante absoluta em infinitivo atemporal ("NUNCA exibir dados de outra conta", "SEMPRE validar o CPF antes de salvar").
 - **Idioma único** no projeto inteiro, com o vocabulário do domínio.
 - **Caixa alta para invariantes fortes**: SEMPRE, NUNCA, TODOS, TUDO, APENAS. Se tudo está em caixa alta, nada está.
 - **Recuo de 2 espaços por nível**, sempre com `-`.
