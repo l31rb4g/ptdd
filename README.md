@@ -6,7 +6,7 @@
 
 Uma pasta `specs/` na raiz do projeto. Cada arquivo descreve um artefato do sistema em bullets curtos, no presente do indicativo. O agente lê o diff das specs e implementa; o código é a implementação da spec, nunca o contrário.
 
-Sem história de usuário, sem ticket, sem prazo, sem critério de aceite.
+Sem história de usuário, sem ticket, sem prazo, sem critério de aceite à parte. O critério de aceite é a própria spec: o código bate com ela, ou não está implementado.
 
 ### A documentação é ativa
 
