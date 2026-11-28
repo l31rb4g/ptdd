@@ -8,8 +8,6 @@ Uma pasta `specs/` na raiz do projeto. Cada arquivo descreve um artefato do sist
 
 Sem história de usuário, sem ticket, sem prazo, sem critério de aceite.
 
-> Em produção em 3 projetos: **28 specs, 537 regras** escritas à mão e implementadas por agentes.
-
 ### A documentação é ativa
 
 No fluxo tradicional a documentação vem **depois** da implementação: o código é escrito primeiro, dita as regras, e a doc corre atrás para descrever o que sobrou. Ela é passiva — reflexo do código, sempre um passo atrás, e desatualizada no minuto seguinte.
