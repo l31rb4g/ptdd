@@ -1,48 +1,33 @@
 # PTDD — Plain Text Driven Development
 
-> **A spec manda. O código obedece.**
-
-Especificações em texto puro que o agente lê, implementa — e não tem permissão para reescrever.
+Especificações em texto puro que precedem o código. O agente implementa a partir delas e não tem permissão para reescrevê-las.
 
 ---
 
-## O fim da documentação passiva
+## O princípio
 
-Toda documentação que você já viu nasce depois do código. O código é escrito primeiro, dita as regras, e a doc corre atrás descrevendo o que sobrou. É um reflexo, sempre um passo atrás, desatualizada no minuto seguinte.
+Na prática usual, a documentação é escrita depois do código e descreve o que restou. Está desatualizada no instante seguinte e nunca é a referência para decidir o que fazer.
 
-O PTDD inverte a ordem.
+O PTDD inverte a ordem: a spec vem antes, define o comportamento esperado, e o código é ajustado até cumprir o que ela descreve. Quando os dois divergem, **o código muda** — nunca a spec.
 
-A spec vem antes. Ela dita as regras. O código corre atrás para cumpri-las. E quando os dois divergem, **o código se ajusta** — nunca a spec.
-
-| | Tradicional | PTDD |
+| | Convencional | PTDD |
 |---|---|---|
 | Ordem | código → doc | doc → código |
-| Papel da doc | passiva: descreve o que sobrou | ativa: dirige o que será feito |
-| Dono da verdade | o código | a spec |
-| Quando divergem | a doc se ajusta | o código se ajusta |
+| Papel da doc | passiva, descreve o resultado | ativa, define o alvo |
+| Fonte da verdade | o código | a spec |
+| Em caso de divergência | a doc se ajusta | o código se ajusta |
 
-É uma pasta `specs/` na raiz do projeto. Cada arquivo descreve um artefato em bullets curtos: o comportamento no presente do indicativo, a invariante absoluta em infinitivo atemporal. Sem história de usuário, sem ticket, sem prazo, sem critério de aceite à parte. O critério de aceite é a própria spec: o código bate com ela, ou não está implementado.
-
----
-
-## Você já viu este filme
-
-- Pediu uma mudança, o agente entregou — e "ajustou" a spec para ela bater com o que ele fez
-- Escreveu a spec com cuidado, e seis meses depois ela documenta um sistema que não existe mais
-- Abriu o código para descobrir o que o sistema deveria fazer, porque não havia outro lugar para perguntar
-- Perdeu a discussão de ontem: a decisão ficou na conversa, e a conversa fechou
-
-O problema não é o agente. É que a documentação sempre foi passiva.
+Concretamente, é uma pasta `specs/` na raiz do projeto. Cada arquivo descreve um artefato em bullets curtos: comportamento observável no presente do indicativo, invariantes em forma atemporal. Sem história de usuário, ticket, prazo ou critério de aceite separado — o critério de aceite é a própria spec.
 
 ---
 
-## Três ideias que explicam tudo
+## Três fundamentos
 
 ### 1. Descritivo, não imperativo
 
-O prompt comum é uma ordem: *"quero um botão de exportar..."*. É imperativo e descartável — vale até ser executado, e morre no instante seguinte.
+Um prompt é uma ordem: *"quero um botão de exportar"*. É imperativo, vale até ser executado e morre em seguida.
 
-A spec não manda nada. Descreve o que o sistema **é agora**:
+A spec não instrui ninguém. Afirma o que o sistema **é**:
 
 ```
 - O checkout tem 3 etapas
@@ -50,46 +35,34 @@ A spec não manda nada. Descreve o que o sistema **é agora**:
 - O usuário informa o e-mail e recebe um código de acesso
 ```
 
-Não "implemente 3 etapas", não "lembre-se de filtrar por conta". A diferença não é a gramática: é que nenhum bullet se dirige a alguém. `O sistema NUNCA exibe` afirma um fato; `NUNCA exibir` declara uma norma atemporal; `Implemente a validação` é um pedido.
+Nenhum bullet se dirige a uma pessoa ou agente. A diferença não é gramatical: um prompt obriga o agente a inferir o estado final; a spec o declara. É o que permite exigir que ele não altere a spec por conta própria.
 
-| Prompt em história ou tarefa | Spec |
+| Prompt / tarefa | Spec |
 |---|---|
 | Descreve o que falta fazer | Descreve o que já é verdade |
 | Vale até ser executado | Vale enquanto o sistema existir |
 | O agente infere o estado final | O estado final está escrito |
 | Cada pedido recomeça a conversa | O diff mostra só o que mudou |
-| "Pronto" encerra | Não tem fim: tem versão |
 
-Isso não é preciosismo gramatical. Um prompt imperativo obriga o agente a **decidir** o estado final; uma spec no presente já o **declara**. É por isso que dá para cobrar dele que não mude sozinho.
+### 2. O documento é o estado, não o histórico
 
-### 2. A história é um diff
+Uma história descreve a passagem de um estado A para um estado B — é um diff, e esse diff já é registrado no backlog, no changelog e no git.
 
-Uma história bem escrita descreve o sistema indo de um estado A para um estado B. É, na prática, um diff — e isso fica documentado no backlog, no quadro, no changelog.
+O que costuma faltar é o **todo**: como o sistema funciona hoje, após a aplicação de todos esses deltas. Quem chega depois precisa somá-los de cabeça ou ler o código.
 
-O que nunca é escrito é o **todo**: como o sistema funciona hoje, depois de mil histórias aplicadas. Quem chega depois soma os deltas de cabeça — ou lê o código.
+Com spec, o documento é esse todo: o estado corrente descrito por inteiro. O delta continua preservado no `git log` e no `blame`, mas não ganha documento próprio — e por isso não desatualiza.
 
-Com spec, a lógica se inverte: o documento é o **estado corrente do sistema, descrito por inteiro**.
+### 3. A decisão fica registrada
 
-| | Documentado formalmente | Sem documento próprio |
-|---|---|---|
-| História, ticket, backlog | o delta: A → B | o todo |
-| Spec | o todo: o presente, completo | o delta |
+No fluxo convencional, o trabalho mora na conversa. Prompt, planejamento e discussão de implementação desaparecem quando a tarefa termina. Sobra o código, que registra *como* foi feito, e nada sobre o que foi **decidido**.
 
-O delta não se perde: está no `git log`, no `blame`, no histórico. Só não ganha documento próprio — e é por isso que não desatualiza.
+Na spec, a decisão vira regra, versionada junto com o código. O planejamento vira spec antes de virar código, e o contexto fica no repositório em vez da conversa.
 
-### 3. A decisão não se perde
-
-No método tradicional, o trabalho mora na conversa. Prompt, planning, discussão de como implementar — e quando a tarefa fecha, tudo evapora. Sobra o código, que conta *como* foi feito, e nada sobre o que havia sido **decidido**.
-
-Na spec, a conversa vira regra: escrita e versionada junto com o código. Sem ata, sem documento paralelo, sem cópia do diff.
-
-O planejamento vira spec antes de virar código, e não precisa ser refeito na próxima tarefa nem reexplicado para o próximo agente: o contexto está no repositório, não na conversa.
-
-O que continua sendo conversa — e está tudo bem: **como** implementar, qual biblioteca usar, em que ordem atacar os passos.
+Continuam sendo conversa o **como** implementar, a escolha de bibliotecas e a ordem dos passos.
 
 ---
 
-## Comece em 5 minutos
+## Instalação
 
 ```bash
 # 1. a regra, na raiz do projeto
@@ -116,11 +89,11 @@ EOF
 cd ~/meu-projeto && git add -A && git commit -m "spec: primeira regra"
 ```
 
-Daqui em diante: edite a spec, rode `/implementar-specs`, e o agente atualiza o código. O detalhamento está em [instalação](docs/agentes.md).
+Depois disso: edite a spec, rode `/implementar-specs` e o agente atualiza o código. Detalhes em [docs/agentes.md](docs/agentes.md).
 
 ---
 
-## Como é uma spec
+## Formato de uma spec
 
 ```
 # Pagina
@@ -142,21 +115,21 @@ Monitorar o estado de uma página.
 - GET /api/v1/paginas/<id>
 ```
 
-Uma frase por regra. Indentação de 2 espaços. `###` para subdividir. É markdown comum — lê-se no GitHub, no editor, no `git diff` e no agente.
+Uma frase por regra, indentação de 2 espaços, `###` para subdividir. É markdown comum: lê-se no GitHub, no editor, no `git diff` e pelo agente.
 
-`## Objetivo` é a exceção: ali o infinitivo é o padrão, porque descreve um propósito, não uma regra. Fora dele, comportamento observável pede sujeito e tempo (`A lightbox é exibida`); invariante absoluta pode ficar atemporal (`NUNCA exibir dados de outra conta`).
+`## Objetivo` é a exceção que usa infinitivo, por descrever um propósito em vez de uma regra. Fora dela, comportamento observável exige sujeito e tempo (`A lightbox é exibida`); invariantes absolutas ficam atemporais (`NUNCA exibir dados de outra conta`).
 
-O formato completo — nomes de arquivo, seções canônicas, perfis, como escrever cada bullet — está em [docs/formato.md](docs/formato.md).
+O formato completo está em [docs/formato.md](docs/formato.md).
 
 ---
 
 ## O ciclo
 
-1. A mudança **começa na spec**: edita-se o `.spec` do artefato
-2. O diff de `specs/` **é** a tarefa — ele diz **o que** mudou
-3. O agente implementa só o que a spec pede, até o código bater com ela
-4. A verificação roda: os testes do projeto e, quando a spec foi reorganizada, o `verificar.py` prova que nenhum bullet mudou de texto
-5. A spec **não** é ajustada depois. Ela é o registro do que foi decidido
+1. A mudança começa na spec: edita-se o `.spec` do artefato.
+2. O diff de `specs/` é a tarefa — ele determina **o que** mudou.
+3. O agente implementa apenas o que a spec descreve, até o código convergir.
+4. A verificação roda os testes do projeto e, quando a spec foi reorganizada, o `verificar.py`.
+5. A spec não é ajustada depois. Ela é o registro do que foi decidido.
 
 Spec nova aparece no `git status`, não no `git diff`:
 
@@ -167,23 +140,23 @@ git diff --cached specs    # o que já foi para o index
 git diff HEAD -- specs     # staged + working tree
 ```
 
-Diff vazio = não há nada para implementar. A resposta certa é **perguntar**, não sair mexendo no código. E reorganizar a spec (estrutura) e alterar a spec (requisito) nunca vão no mesmo commit.
+Diff vazio significa que não há nada para implementar — nesse caso, **perguntar**, não alterar o código. Reorganizar a spec (estrutura) e alterar a spec (requisito) nunca vão no mesmo commit.
 
 ---
 
-## As regras do método
+## Regras do método
 
-- A fonte da verdade é `specs/` — e ela **nunca** é editada pelo agente que implementa
-- As specs descrevem o funcionamento atual do sistema: comportamento no presente do indicativo, invariante absoluta em infinitivo atemporal — nunca o passado, nunca o futuro
-- As specs não dão instruções ao agente nem têm formato de história ou de tarefa
-- Se o código e a spec divergem, quem muda é o código
-- A spec guarda o presente. Diff, histórico e changelog são do git — nunca duplicados na spec
+- A fonte da verdade é `specs/`, e ela nunca é editada pelo agente que implementa.
+- As specs descrevem o funcionamento atual: presente do indicativo para comportamento, forma atemporal para invariantes. Nunca passado, nunca futuro.
+- As specs não dão instruções ao agente e não têm formato de história ou tarefa.
+- Se o código e a spec divergem, o código muda.
+- A spec guarda o presente. Histórico, changelog e diff pertencem ao git.
 
 ---
 
-## A prova
+## Verificação
 
-Confiança não basta. `verificar.py` compara `specs/` com o último commit e falha se **um único bullet** mudou de texto durante uma reorganização. É o que impede o agente (ou você, com pressa) de "ajustar" a spec em vez de arrumar o código:
+`verificar.py` compara `specs/` com o último commit e falha se um único bullet mudou de texto durante uma reorganização. É o que impede que a spec seja "ajustada" em vez de o código ser corrigido:
 
 ```
 $ python3 .claude/skills/organizar-specs/verificar.py
@@ -198,39 +171,39 @@ VIOLADO
   Reverta: um bullet nunca muda de texto, só de lugar.
 ```
 
-Bullets podem mudar de seção — isso sai como "movido", não como erro.
+Bullets podem mudar de seção; isso é reportado como "movido", não como erro.
 
 | Exit code | Significado |
 |---|---|
 | `0` | Nenhum bullet mudou de texto; estrutura dentro do vocabulário |
 | `1` | Violação: bullet alterado, criado ou removido, ou seção fora da taxonomia |
-| `2` | Não deu para verificar (sem commit, sem `*.spec`, arquivo fora do projeto) |
+| `2` | Não foi possível verificar (sem commit, sem `*.spec`, arquivo fora do projeto) |
 
-`2` não é aprovação: sem baseline não existe prova. E o que o verificador **não** prova está documentado em [limites](docs/agentes.md#o-que-ele-não-prova).
+`2` não é aprovação: sem baseline não existe prova. O que o verificador não cobre está em [docs/agentes.md](docs/agentes.md#o-que-ele-não-prova).
 
 ---
 
-## O que PTDD não é
+## O que o PTDD não é
 
-- **Não é framework nem template de PRD.** Não há schema, CLI de geração nem cerimônia: é markdown, git e duas skills.
+- **Não é framework nem template de PRD.** Não há schema, CLI de geração ou cerimônia: é markdown, git e duas skills.
 - **Não é ticket.** Nada é "fechado" — a regra vale enquanto o sistema existir.
 - **Não é documentação gerada.** A spec é escrita à mão, antes do código, e revisada como código.
-- **Não é um prompt maior.** O que separa PTDD de "pedir para o agente" é a verificação: sem bullet alterado, sem requisito inventado.
+- **Não é um prompt maior.** O que separa PTDD de simplesmente pedir ao agente é a verificação.
 
 ---
 
 ## Quando não usar
 
-- **Exploração e protótipo**: enquanto a forma está sendo descoberta, a spec vira ficção — especifique quando estabilizar
-- **Refatoração interna**: se o comportamento observável não muda, não há spec a mudar
-- **Projeto de uma pessoa, uma vez**: o custo só se paga quando alguém — humano ou agente — precisa saber o que o sistema deve fazer sem ler o código
+- **Exploração e protótipo**: enquanto a forma está em descoberta, a spec vira ficção. Especifique quando estabilizar.
+- **Refatoração interna**: se o comportamento observável não muda, não há spec a mudar.
+- **Projeto individual e pontual**: o custo só se paga quando alguém — humano ou agente — precisa saber o que o sistema deve fazer sem ler o código.
 
 ---
 
 ## Requisitos
 
-- `git`, e um repositório com pelo menos um commit (o verificador precisa de baseline)
-- Python 3.10+ para o `verificar.py` (só biblioteca padrão)
+- `git` e um repositório com ao menos um commit (o verificador precisa de baseline)
+- Python 3.10+ para o `verificar.py` (apenas biblioteca padrão)
 - Um agente que leia `AGENTS.md` e skills no formato `SKILL.md` — Claude Code, por exemplo
 
 ---
@@ -240,17 +213,17 @@ Bullets podem mudar de seção — isso sai como "movido", não como erro.
 | Documento | Assunto |
 |---|---|
 | [docs/formato.md](docs/formato.md) | Como escrever uma spec: arquivos, nomes, seções, perfis, bullets |
-| [docs/agentes.md](docs/agentes.md) | Como instalar e usar: `AGENTS.md`, as duas skills, o que o `verificar.py` prova e o que não prova, adoção num projeto existente |
+| [docs/agentes.md](docs/agentes.md) | Instalação e uso: `AGENTS.md`, skills, limites do `verificar.py`, adoção em projeto existente |
 
 ---
 
 ## Status
 
-Beta, em uso em produção. O que ainda está convergindo:
+Beta, em uso em produção. Pontos ainda em convergência:
 
-- **Extensão:** `.spec` é o padrão documentado aqui; o `verificar.py` deste repositório ainda procura `.pt` e vai ser atualizado para `.spec`
-- **Taxonomia por perfil:** a versão em uso nos projetos evoluiu para perfis (`mestre`, `pagina`, `componente`) com vocabulário próprio; o `verificar.py` daqui ainda tem uma lista única
-- **Nome das skills:** singular (`implementar-spec`) e plural (`implementar-specs`) convivem nos projetos; a documentação usa o plural
+- **Extensão:** `.spec` é o padrão documentado; o `verificar.py` deste repositório ainda procura `.pt` e será atualizado.
+- **Taxonomia por perfil:** a versão em uso evoluiu para perfis (`mestre`, `pagina`, `componente`) com vocabulário próprio; o `verificar.py` daqui ainda usa uma lista única.
+- **Nome das skills:** singular (`implementar-spec`) e plural (`implementar-specs`) convivem nos projetos; a documentação usa o plural.
 
 ---
 
