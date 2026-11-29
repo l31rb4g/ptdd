@@ -89,11 +89,33 @@ EOF
 cd ~/meu-projeto && git add -A && git commit -m "spec: primeira regra"
 ```
 
-Depois disso: edite a spec, rode `/implementar-specs` e o agente atualiza o código. Detalhes em [docs/agentes.md](docs/agentes.md).
+O `AGENTS.md` é curto de propósito — é a regra, não o manual. Ele proíbe o agente de editar `specs/`, com uma exceção: a skill `organizar-specs` pode mudar a **estrutura** da spec, nunca o texto de um bullet. O projeto pode acrescentar regras próprias depois desse bloco, mas não reescrevê-lo.
+
+`verificar.py` **precisa** ficar em `<projeto>/.claude/skills/organizar-specs/verificar.py`: ele calcula a raiz do projeto subindo três níveis a partir do próprio arquivo. Em outro lugar, verifica o diretório errado. Para manter as skills atualizadas, prefira um submódulo git em `.claude/ptdd` com symlink para `.claude/skills/`; copiar à mão é aceitável, mas cada projeto fica com a sua versão.
+
+Depois: edite a spec, rode `/implementar-specs` e o agente atualiza o código.
 
 ---
 
-## Formato de uma spec
+## A pasta `specs/`
+
+É a fonte da verdade do projeto; o código é a implementação dela. Regra de negócio não mora em README, wiki nem comentário.
+
+```
+specs/
+├── <Produto>.spec                  # spec mestra
+├── paginas/<area>/<NomePagina>.spec
+├── componentes/<NomeComponente>.spec
+└── <area>/<Nome>.spec              # outros agrupamentos
+```
+
+- **Um artefato, um arquivo.** Cada página, componente ou painel tem o seu.
+- **No máximo dois níveis de pasta.** `specs/paginas/monitoramento/Worker.spec` se lê; `specs/paginas/a/b/c/x.spec` não.
+- **A mestra** leva o nome do produto e concentra o que é global: objetivo, fora do escopo, comportamento e regras gerais, API, temas transversais.
+- **Nunca duplique regra.** Se vale para o sistema todo, fica na mestra; o arquivo do artefato só repete o que é específico dele.
+- **Nome do arquivo = nome do artefato**, em PascalCase, sem acentos: `EditarPagina.spec`, `CardPaginas.spec`. O H1 é o mesmo nome (`# Página`) e é o único `#` do arquivo. O nome é o que o artefato tem **no sistema**, não o do arquivo de código.
+
+### Exemplo
 
 ```
 # Pagina
@@ -115,11 +137,33 @@ Monitorar o estado de uma página.
 - GET /api/v1/paginas/<id>
 ```
 
-Uma frase por regra, indentação de 2 espaços, `###` para subdividir. É markdown comum: lê-se no GitHub, no editor, no `git diff` e pelo agente.
+### Seções
 
-`## Objetivo` é a exceção que usa infinitivo, por descrever um propósito em vez de uma regra. Fora dela, comportamento observável exige sujeito e tempo (`A lightbox é exibida`); invariantes absolutas ficam atemporais (`NUNCA exibir dados de outra conta`).
+Só o nível `##` é canônico; `###` é livre, dentro da seção. Todas as canônicas são opcionais, mas as que existirem seguem esta ordem:
 
-O formato completo está em [docs/formato.md](docs/formato.md).
+| Seção | O que entra |
+|---|---|
+| `## Objetivo` | Uma frase: para que o artefato existe |
+| `## Fora do escopo` | O que ele **não** cobre |
+| `## Comportamento` | O que acontece quando, em que ordem, em reação a quê |
+| `## Regras` | Obrigações, proibições e invariantes |
+| `## Interface` | O que aparece na tela: layout, elementos, estados, variações |
+| `## Status` | Estados do domínio e o que cada um significa |
+| `## Dados / API` | Endpoints, payloads, persistência, formatos |
+| `## Implementação` | Restrições técnicas que a solução precisa respeitar |
+
+Seções próprias (`## <Assunto>`) são permitidas quando o artefato tem um assunto que não cabe nas canônicas. Elas moram em duas faixas: **assunto**, depois de `## Status` e antes de `## Dados / API`; **verificação**, depois de `## Implementação`. Seções guarda-chuva vagas (`## Observações`, `## Diversos`) não valem.
+
+`## Objetivo` é a exceção que usa infinitivo, por descrever um propósito.
+
+### Como escrever os bullets
+
+- **Um bullet = uma regra verificável.** Sem destinatário. Comportamento observável no presente do indicativo ("A lightbox é exibida"); invariante absoluta em forma atemporal ("NUNCA exibir dados de outra conta").
+- **Caixa alta para invariantes fortes**: SEMPRE, NUNCA, TODOS, TUDO, APENAS. Se tudo está em caixa alta, nada está.
+- **Recuo de 2 espaços por nível, sempre com `-`.** Listas numeradas e `*` não são verificadas e passam batido numa reorganização.
+- **Números explícitos**: prazos, limites e tamanhos sempre com valor concreto. "Em até 2 segundos" é regra; "resposta rápida" não.
+- **Regra, não solução**: nomes de classe, tabela e função ficam de fora — exceto em `## Dados / API` e `## Implementação`, onde a restrição técnica é o próprio requisito.
+- **Bullet curto.** Regra longa com "e" no meio costuma ser duas regras — separe.
 
 ---
 
@@ -127,7 +171,7 @@ O formato completo está em [docs/formato.md](docs/formato.md).
 
 1. A mudança começa na spec: edita-se o `.spec` do artefato.
 2. O diff de `specs/` é a tarefa — ele determina **o que** mudou.
-3. O agente implementa apenas o que a spec descreve, até o código convergir.
+3. O agente implementa apenas o que a spec descreve, até o código convergir, seguindo os padrões do arquivo e dos vizinhos.
 4. A verificação roda os testes do projeto e, quando a spec foi reorganizada, o `verificar.py`.
 5. A spec não é ajustada depois. Ela é o registro do que foi decidido.
 
@@ -140,7 +184,15 @@ git diff --cached specs    # o que já foi para o index
 git diff HEAD -- specs     # staged + working tree
 ```
 
-Diff vazio significa que não há nada para implementar — nesse caso, **perguntar**, não alterar o código. Reorganizar a spec (estrutura) e alterar a spec (requisito) nunca vão no mesmo commit.
+Diff vazio significa que não há nada para implementar — nesse caso, **perguntar**, não alterar o código.
+
+Reorganizar a spec (estrutura) e alterar a spec (requisito) nunca vão no mesmo commit. Se a spec estiver desarrumada, a ordem é: rodar `/organizar-specs`, commitar a reorganização sozinha, e só então editar o requisito.
+
+### A skill `organizar-specs`
+
+Arruma a estrutura — vocabulário de seções, nível de heading, ordem, indentação, em que seção cada bloco mora. É a única skill autorizada a editar `specs/`, e não toca o texto dos bullets.
+
+A unidade de movimento é o **bloco**: um bullet mais tudo que está aninhado abaixo dele. O bloco anda inteiro ou não anda; nunca se desaninha um filho do pai. Antes de começar, a baseline precisa estar limpa — se o verificador acusar bloco alterado, pare.
 
 ---
 
@@ -179,7 +231,46 @@ Bullets podem mudar de seção; isso é reportado como "movido", não como erro.
 | `1` | Violação: bullet alterado, criado ou removido, ou seção fora da taxonomia |
 | `2` | Não foi possível verificar (sem commit, sem `*.spec`, arquivo fora do projeto) |
 
-`2` não é aprovação: sem baseline não existe prova. O que o verificador não cobre está em [docs/agentes.md](docs/agentes.md#o-que-ele-não-prova).
+`2` não é aprovação: sem baseline não existe prova. Commite antes de reorganizar.
+
+Flags: `--base <ref>` (outra baseline), `--so-conteudo` (ignora taxonomia, só o congelamento dos bullets) e caminhos específicos.
+
+### O que ele não prova
+
+- **Só `- ` é bullet.** Item com `1.` ou `*` não é congelado; mudar o texto dele passa como `OK`.
+- **Lista numerada logo abaixo de um bullet, sem linha em branco**, é lida como continuação do pai e acusa um bloco alterado que não existiu.
+- **Blocos cercados por ``` são ignorados** por inteiro — protegem JSON, mas escondem qualquer coisa dentro deles.
+- **Prosa e tabelas fora de bullets não são verificadas.**
+- **Arquivo novo não existe na baseline** e é reprovado por definição: commite a spec antes de reorganizá-la.
+
+---
+
+## Adotando num projeto existente
+
+O método começa pequeno: uma mestra, um artefato, e a regra no `AGENTS.md`. Não é preciso especificar o sistema inteiro antes de ganhar algo com ele.
+
+- [ ] `AGENTS.md` na raiz, com o bloco canônico
+- [ ] `specs/` na raiz, com a mestra `<Produto>.spec` curta — cinco bullets bons valem mais que cinquenta vagos
+- [ ] `.claude/skills/` com as duas skills e o `verificar.py`
+- [ ] primeiro commit de `specs/` — sem ele não existe baseline nem verificação
+- [ ] um artefato especificado de ponta a ponta, como piloto
+- [ ] README e wiki passam a **apontar** para `specs/` em vez de duplicar regra
+
+Ordem que funciona: **spec primeiro, um artefato por vez, escrito enquanto o código está aberto** — descrevendo o comportamento, não a implementação. O que ainda não foi especificado não é dívida; vira dívida quando alguém mexe nele sem spec.
+
+---
+
+## Erros comuns
+
+- **Consertar a spec para ela bater com o código.** É o erro que o método inteiro existe para impedir.
+- **Inventar requisito** onde a spec é omissa, em vez de perguntar.
+- **Implementar além do diff** ("aproveitei para ajustar...").
+- **Misturar reorganização e mudança de requisito** no mesmo commit.
+- **Reportar concluído com o verificador vermelho**, ou tratar `exit 2` como sucesso.
+- **Descrever a solução** (bibliotecas, SQL, nomes de classes) em vez da regra.
+- **Duas regras num bullet**, o que impede marcá-lo como cumprido.
+- **Variante de nome canônico por descuido** (`## Fora de escopo` em vez de `## Fora do escopo`) — passa na leitura e reprova na verificação.
+- **Escrever no futuro** ("vai exibir"), no condicional ("poderia exibir") ou como tarefa ("implementar X").
 
 ---
 
@@ -208,21 +299,12 @@ Bullets podem mudar de seção; isso é reportado como "movido", não como erro.
 
 ---
 
-## Documentação
-
-| Documento | Assunto |
-|---|---|
-| [docs/formato.md](docs/formato.md) | Como escrever uma spec: arquivos, nomes, seções, perfis, bullets |
-| [docs/agentes.md](docs/agentes.md) | Instalação e uso: `AGENTS.md`, skills, limites do `verificar.py`, adoção em projeto existente |
-
----
-
 ## Status
 
 Beta, em uso em produção. Pontos ainda em convergência:
 
 - **Extensão:** `.spec` é o padrão documentado; o `verificar.py` deste repositório ainda procura `.pt` e será atualizado.
-- **Taxonomia por perfil:** a versão em uso evoluiu para perfis (`mestre`, `pagina`, `componente`) com vocabulário próprio; o `verificar.py` daqui ainda usa uma lista única.
+- **Taxonomia por perfil:** a versão em uso evoluiu para perfis — `mestre` (`<Produto>.spec`, todas as canônicas + `## Testes`), `pagina` (`specs/paginas/**`, `specs/admin/**`), `componente` (`specs/componentes/**`, canônicas + `## Propriedades` e `## Labels`) — com vocabulário próprio; o `verificar.py` daqui ainda usa uma lista única.
 - **Nome das skills:** singular (`implementar-spec`) e plural (`implementar-specs`) convivem nos projetos; a documentação usa o plural.
 
 ---
