@@ -283,14 +283,6 @@ Ordem que funciona: **spec primeiro, um artefato por vez, escrito enquanto o có
 
 ---
 
-## Quando não usar
-
-- **Exploração e protótipo**: enquanto a forma está em descoberta, a spec vira ficção. Especifique quando estabilizar.
-- **Refatoração interna**: se o comportamento observável não muda, não há spec a mudar.
-- **Projeto individual e pontual**: o custo só se paga quando alguém — humano ou agente — precisa saber o que o sistema deve fazer sem ler o código.
-
----
-
 ## Licença
 
 [MIT](LICENSE).
