@@ -291,24 +291,6 @@ Ordem que funciona: **spec primeiro, um artefato por vez, escrito enquanto o có
 
 ---
 
-## Requisitos
-
-- `git` e um repositório com ao menos um commit (o verificador precisa de baseline)
-- Python 3.10+ para o `verificar.py` (apenas biblioteca padrão)
-- Um agente que leia `AGENTS.md` e skills no formato `SKILL.md` — Claude Code, por exemplo
-
----
-
-## Status
-
-Beta, em uso em produção. Pontos ainda em convergência:
-
-- **Extensão:** `.spec` é o padrão documentado; o `verificar.py` deste repositório ainda procura `.pt` e será atualizado.
-- **Taxonomia por perfil:** a versão em uso evoluiu para perfis — `mestre` (`<Produto>.spec`, todas as canônicas + `## Testes`), `pagina` (`specs/paginas/**`, `specs/admin/**`), `componente` (`specs/componentes/**`, canônicas + `## Propriedades` e `## Labels`) — com vocabulário próprio; o `verificar.py` daqui ainda usa uma lista única.
-- **Nome das skills:** singular (`implementar-spec`) e plural (`implementar-specs`) convivem nos projetos; a documentação usa o plural.
-
----
-
 ## Licença
 
 [MIT](LICENSE).
