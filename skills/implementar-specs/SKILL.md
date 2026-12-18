@@ -18,8 +18,9 @@ bater com a implementação. Se a spec estiver ambígua, **pergunte**, não inve
 
 ### 1. Ver o que mudou na spec
 
-Comece pelo estado do diretório, porque `git diff` **não mostra spec nova que
-ainda não foi rastreada**:
+O fluxo é só: editar a spec (salvar o arquivo) e rodar esta skill — **não é
+preciso commitar antes**. Comece pelo estado do diretório, porque `git diff`
+não mostra spec nova que ainda não foi rastreada:
 
 ```bash
 git status --short specs
@@ -29,17 +30,8 @@ git diff specs
 Se houver arquivo novo não rastreado (`??`), use `git add -N specs` para que ele
 apareça no diff, ou leia o arquivo direto.
 
-Se o diff vier vazio, tente as variações (na ordem), pra pegar o que já foi pro
-index ou já commitado:
-
-```bash
-git diff --cached specs      # mudanças já staged
-git diff HEAD -- specs       # staged + working tree
-git log -p -3 -- specs       # o que mudou nos últimos commits
-```
-
-Se **tudo** vier vazio, não há spec nova pra implementar: avise o usuário e
-pergunte se a spec foi salva/commitada, em vez de sair mexendo no código.
+Se o diff vier vazio, não há spec nova pra implementar: avise o usuário e
+pergunte se a spec foi salva, em vez de sair mexendo no código.
 
 ### 2. Ler a spec inteira
 
@@ -100,5 +92,5 @@ ambiguidade da spec que você resolveu por conta própria, pra o usuário confir
 - Não invente requisito que não está no diff nem na spec.
 - Se a mudança for em worker/backend e você não tiver certeza do alvo, pergunte
   antes de escrever.
-- Spec nova ainda não commitada aparece no `git status`, não no `git diff` —
+- Spec nova ainda não rastreada aparece no `git status`, não no `git diff` —
   lembre disso no passo 1.

@@ -93,7 +93,7 @@ O `AGENTS.md` é curto de propósito — é a regra, não o manual. Ele proíbe 
 
 `verificar.py` **precisa** ficar em `<projeto>/.claude/skills/organizar-specs/verificar.py`: ele calcula a raiz do projeto subindo três níveis a partir do próprio arquivo. Em outro lugar, verifica o diretório errado. Para manter as skills atualizadas, prefira um submódulo git em `.claude/ptdd` com symlink para `.claude/skills/`; copiar à mão é aceitável, mas cada projeto fica com a sua versão.
 
-Depois: edite a spec, rode `/implementar-specs` e o agente atualiza o código.
+Depois: edite a spec (salve o arquivo) e rode `/implementar-specs`. Não precisa commitar antes — o agente lê o que mudou direto da árvore de trabalho e atualiza o código.
 
 ---
 
@@ -186,7 +186,9 @@ git diff HEAD -- specs     # staged + working tree
 
 Diff vazio significa que não há nada para implementar — nesse caso, **perguntar**, não alterar o código.
 
-Reorganizar a spec (estrutura) e alterar a spec (requisito) nunca vão no mesmo commit. Se a spec estiver desarrumada, a ordem é: rodar `/organizar-specs`, commitar a reorganização sozinha, e só então editar o requisito.
+O commit não faz parte do ciclo: basta salvar a spec e rodar `/implementar-specs`. Commitar é só baseline do `verificar.py` (ver abaixo), não passo do fluxo de implementação.
+
+Reorganizar a spec (estrutura) e alterar a spec (requisito) nunca vão no mesmo commit. Se a spec estiver desarrumada, a ordem é: rodar `/organizar-specs`, commitar a reorganização sozinha (é a baseline que o `verificar.py` exige), e só então editar o requisito.
 
 ### A skill `organizar-specs`
 
