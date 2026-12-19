@@ -1,0 +1,16 @@
+{
+  "description": "Injeta as regras do PTDD no início da sessão em projetos com specs/",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/regras.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

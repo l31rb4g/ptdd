@@ -1,0 +1,11 @@
+{
+  "name": "ptdd",
+  "description": "PTDD — Plain Text Driven Development: specs em texto puro como fonte da verdade, com skills para implementar e organizar specs.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Gabriel Paladino"
+  },
+  "repository": "https://github.com/l31rb4g/ptdd",
+  "license": "MIT",
+  "keywords": ["ptdd", "spec-driven", "specs"]
+}

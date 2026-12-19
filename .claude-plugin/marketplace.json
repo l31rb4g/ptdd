@@ -1,0 +1,15 @@
+{
+  "name": "ptdd",
+  "owner": {
+    "name": "Gabriel Paladino"
+  },
+  "description": "Skills e regras do PTDD (Plain Text Driven Development) para projetos com specs/ em texto puro.",
+  "plugins": [
+    {
+      "name": "ptdd",
+      "source": "./",
+      "description": "PTDD — Plain Text Driven Development: specs em texto puro como fonte da verdade, com skills para implementar e organizar specs.",
+      "version": "0.1.0"
+    }
+  ]
+}
