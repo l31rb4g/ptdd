@@ -1,5 +1,7 @@
 # PTDD — Plain Text Driven Development
 
+PTDD é um método de desenvolvimento spec-driven — e o kit de skills, regra e documentação que o implanta — em que specs em texto puro são a fonte da verdade e o código se ajusta a elas.
+
 Especificações em texto puro que precedem o código. O agente implementa a partir delas e não tem permissão para reescrevê-las.
 
 ---
@@ -73,16 +75,22 @@ cp -n AGENTS.md ~/meu-projeto/AGENTS.md
 mkdir -p ~/meu-projeto/.claude/skills
 cp -r skills/implementar-specs skills/organizar-specs ~/meu-projeto/.claude/skills/
 
-# 3. a primeira spec
+# 3. as duas specs obrigatórias
 mkdir -p ~/meu-projeto/specs
-cat > ~/meu-projeto/specs/MeuProduto.spec <<'EOF'
-# MeuProduto
+cat > ~/meu-projeto/specs/Main.pt <<'EOF'
+# Main
 
 ## Objetivo
 <uma frase: para que o produto existe>
 
 ## Regras
 - <uma regra verificável>
+EOF
+cat > ~/meu-projeto/specs/Glossario.pt <<'EOF'
+# Glossario
+
+## Objetivo
+Definir os termos do domínio usados nas specs.
 EOF
 
 # 4. commit — sem baseline não existe verificação
@@ -103,17 +111,19 @@ Depois: edite a spec (salve o arquivo) e rode `/implementar-specs`. Não precisa
 
 ```
 specs/
-├── <Produto>.spec                  # spec mestra
-├── paginas/<area>/<NomePagina>.spec
-├── componentes/<NomeComponente>.spec
-└── <area>/<Nome>.spec              # outros agrupamentos
+├── Main.pt                       # spec mestra (obrigatória)
+├── Glossario.pt                  # glossário (obrigatória)
+├── paginas/<area>/<NomePagina>.pt
+├── componentes/<NomeComponente>.pt
+└── <area>/<Nome>.pt              # outros agrupamentos
 ```
 
+- **`specs/Main.pt` e `specs/Glossario.pt` são obrigatórias** em todo projeto. `Main.pt` é a mestra; `Glossario.pt` define os termos do domínio.
 - **Um artefato, um arquivo.** Cada página, componente ou painel tem o seu.
-- **No máximo dois níveis de pasta.** `specs/paginas/monitoramento/Worker.spec` se lê; `specs/paginas/a/b/c/x.spec` não.
-- **A mestra** leva o nome do produto e concentra o que é global: objetivo, fora do escopo, comportamento e regras gerais, API, temas transversais.
+- **No máximo dois níveis de pasta.** `specs/paginas/monitoramento/Worker.pt` se lê; `specs/paginas/a/b/c/x.pt` não.
+- **A mestra** é `Main.pt` e concentra o que é global: objetivo, fora do escopo, comportamento e regras gerais, API, temas transversais.
 - **Nunca duplique regra.** Se vale para o sistema todo, fica na mestra; o arquivo do artefato só repete o que é específico dele.
-- **Nome do arquivo = nome do artefato**, em PascalCase, sem acentos: `EditarPagina.spec`, `CardPaginas.spec`. O H1 é o mesmo nome (`# Página`) e é o único `#` do arquivo. O nome é o que o artefato tem **no sistema**, não o do arquivo de código.
+- **Nome do arquivo = nome do artefato**, em PascalCase, sem acentos: `EditarPagina.pt`, `CardPaginas.pt`. O H1 é o mesmo nome (`# Página`) e é o único `#` do arquivo. O nome é o que o artefato tem **no sistema**, não o do arquivo de código.
 
 ### Exemplo
 
@@ -169,7 +179,7 @@ Seções próprias (`## <Assunto>`) são permitidas quando o artefato tem um ass
 
 ## O ciclo
 
-1. A mudança começa na spec: edita-se o `.spec` do artefato.
+1. A mudança começa na spec: edita-se o `.pt` do artefato.
 2. O diff de `specs/` é a tarefa — ele determina **o que** mudou.
 3. O agente implementa apenas o que a spec descreve, até o código convergir, seguindo os padrões do arquivo e dos vizinhos.
 4. A verificação roda os testes do projeto e, quando a spec foi reorganizada, o `verificar.py`.
@@ -214,10 +224,10 @@ A unidade de movimento é o **bloco**: um bullet mais tudo que está aninhado ab
 
 ```
 $ python3 .claude/skills/organizar-specs/verificar.py
-FALHA specs/Pagina.spec  (2 blocos, 0 movidos)
+FALHA specs/Pagina.pt  (2 blocos, 0 movidos)
 
 VIOLADO
-  specs/Pagina.spec:
+  specs/Pagina.pt:
          - DESAPARECEU (na baseline): - NUNCA permitir dois nomes iguais
          - APARECEU (não estava na baseline): - NUNCA permitir dois nomes igual
 
@@ -231,7 +241,7 @@ Bullets podem mudar de seção; isso é reportado como "movido", não como erro.
 |---|---|
 | `0` | Nenhum bullet mudou de texto; estrutura dentro do vocabulário |
 | `1` | Violação: bullet alterado, criado ou removido, ou seção fora da taxonomia |
-| `2` | Não foi possível verificar (sem commit, sem `*.spec`, arquivo fora do projeto) |
+| `2` | Não foi possível verificar (sem commit, sem `*.pt`, arquivo fora do projeto) |
 
 `2` não é aprovação: sem baseline não existe prova. Commite antes de reorganizar.
 
@@ -252,7 +262,7 @@ Flags: `--base <ref>` (outra baseline), `--so-conteudo` (ignora taxonomia, só o
 O método começa pequeno: uma mestra, um artefato, e a regra no `AGENTS.md`. Não é preciso especificar o sistema inteiro antes de ganhar algo com ele.
 
 - [ ] `AGENTS.md` na raiz, com o bloco canônico
-- [ ] `specs/` na raiz, com a mestra `<Produto>.spec` curta — cinco bullets bons valem mais que cinquenta vagos
+- [ ] `specs/` na raiz, com as obrigatórias `Main.pt` (mestra curta — cinco bullets bons valem mais que cinquenta vagos) e `Glossario.pt`
 - [ ] `.claude/skills/` com as duas skills e o `verificar.py`
 - [ ] primeiro commit de `specs/` — sem ele não existe baseline nem verificação
 - [ ] um artefato especificado de ponta a ponta, como piloto
