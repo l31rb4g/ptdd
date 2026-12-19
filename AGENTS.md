@@ -6,7 +6,7 @@ Instruções para agentes de AI
 - NUNCA edite a fonte da verdade
 - A única exceção é a skill `organizar-specs`: ela pode mudar a **estrutura** da spec (headings, ordem,
   indentação, em que seção cada bloco mora), nunca o texto de um bullet
-- Comece a leitura pelo `specs/Main.spec` e depois `specs/Glossario.spec`
+- Comece a leitura pelo `specs/Main.pt` e depois `specs/Glossario.pt`
 - Se o código e a spec divergirem, o que muda é o código
 
 <!--

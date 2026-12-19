@@ -1,6 +1,7 @@
 ---
 name: organizar-specs
-description: Reorganiza a estrutura das specs — renomeia, cria, remove e reordena seções e subseções, e move bullets entre elas — sem NUNCA alterar o texto de um bullet. Use quando o usuário pedir para "organizar as specs", "arrumar as seções", "reorganizar/normalizar as specs", "padronizar as specs", ou invocar /organizar-specs.
+description: Reorganiza a estrutura das specs — renomeia, cria, remove e reordena seções e subseções, e move bullets entre elas — sem NUNCA alterar o texto de um bullet. Use quando o usuário pedir para "organizar as specs", "arrumar as seções", "reorganizar/normalizar as specs", "padronizar as specs", ou invocar /ptdd:organizar-specs.
+allowed-tools: Bash(python3 "${CLAUDE_SKILL_DIR}/verificar.py" *)
 ---
 
 # Organizar specs
@@ -50,8 +51,8 @@ mova o parágrafo junto ou pergunte.
 ## Taxonomia
 
 A **fonte única** da taxonomia é o próprio verificador
-(`.claude/skills/organizar-specs/verificar.py`, constante `CANONICAS`). Não
-duplique a lista aqui.
+(`${CLAUDE_SKILL_DIR}/verificar.py`, constante `CANONICAS`). Não duplique a
+lista aqui.
 
 Seções `##` canônicas, na ordem em que devem aparecer — **todas opcionais**, a
 spec só tem as que precisa:
@@ -82,10 +83,11 @@ Todo arquivo de spec usa a extensão **`.pt`**.
 Antes de tocar em qualquer coisa:
 
 ```bash
-python3 .claude/skills/organizar-specs/verificar.py
+python3 "${CLAUDE_SKILL_DIR}/verificar.py"
 ```
 
-Isso compara o disco com `HEAD` e lista o que está fora do padrão. O script
+Rode da raiz do projeto — o script descobre a raiz pelo repositório git atual
+(ou pelo diretório corrente; `PTDD_RAIZ` sobrescreve). Isso compara o disco com `HEAD` e lista o que está fora do padrão. O script
 **recusa rodar** (exit 2) se o repositório não tiver nenhum commit — sem baseline
 não existe prova. Nesse caso, peça ao usuário para commitar o estado atual antes
 de reorganizar.
@@ -114,7 +116,7 @@ headings, ordem e indentação. Não é para "melhorar" o texto no caminho.
 ### 4. Verificar
 
 ```bash
-python3 .claude/skills/organizar-specs/verificar.py
+python3 "${CLAUDE_SKILL_DIR}/verificar.py"
 git diff specs
 ```
 
@@ -127,9 +129,9 @@ concluída com o verificador vermelho.**
 Opções úteis:
 
 ```bash
-python3 .claude/skills/organizar-specs/verificar.py specs/componentes/Pagina.pt   # um arquivo
-python3 .claude/skills/organizar-specs/verificar.py --base HEAD~1                   # outra baseline
-python3 .claude/skills/organizar-specs/verificar.py --so-conteudo                   # ignora taxonomia
+python3 "${CLAUDE_SKILL_DIR}/verificar.py" specs/componentes/Pagina.pt   # um arquivo
+python3 "${CLAUDE_SKILL_DIR}/verificar.py" --base HEAD~1                   # outra baseline
+python3 "${CLAUDE_SKILL_DIR}/verificar.py" --so-conteudo                   # ignora taxonomia
 ```
 
 ### 5. Reportar
@@ -157,4 +159,4 @@ spec.** Se o usuário já tiver uma alteração de conteúdo não commitada em
   regra, fundir bullets, corrigir contradição.
 - Se o usuário pedir explicitamente para alterar o conteúdo de uma regra, isso
   **não** é esta skill — é uma edição de spec do usuário, seguida de
-  `/implementar-specs`.
+  `/ptdd:implementar-specs`.

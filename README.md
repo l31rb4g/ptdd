@@ -66,16 +66,23 @@ Continuam sendo conversa o **como** implementar, a escolha de bibliotecas e a or
 
 ## Instalação
 
+### O plugin (uma vez)
+
 ```bash
-# 1. a regra, na raiz do projeto
+/plugin marketplace add l31rb4g/ptdd
+/plugin install ptdd@ptdd
+```
+
+As duas skills ficam disponíveis em qualquer projeto como `/ptdd:implementar-specs` e `/ptdd:organizar-specs`. Um hook `SessionStart` injeta o bloco de regras do PTDD em toda sessão aberta num projeto que tenha `specs/`.
+
+### Cada projeto
+
+```bash
+# 1. a regra, na raiz do projeto — canônica para outros agentes e leitores
 #    (se já existe AGENTS.md, acrescente o bloco ao final em vez de sobrescrever)
-cp -n AGENTS.md ~/meu-projeto/AGENTS.md
+cp -n /caminho/para/ptdd/AGENTS.md ~/meu-projeto/AGENTS.md
 
-# 2. as duas skills
-mkdir -p ~/meu-projeto/.claude/skills
-cp -r skills/implementar-specs skills/organizar-specs ~/meu-projeto/.claude/skills/
-
-# 3. as duas specs obrigatórias
+# 2. as duas specs obrigatórias
 mkdir -p ~/meu-projeto/specs
 cat > ~/meu-projeto/specs/Main.pt <<'EOF'
 # Main
@@ -93,15 +100,15 @@ cat > ~/meu-projeto/specs/Glossario.pt <<'EOF'
 Definir os termos do domínio usados nas specs.
 EOF
 
-# 4. commit — sem baseline não existe verificação
+# 3. commit — sem baseline não existe verificação
 cd ~/meu-projeto && git add -A && git commit -m "spec: primeira regra"
 ```
 
 O `AGENTS.md` é curto de propósito — é a regra, não o manual. Ele proíbe o agente de editar `specs/`, com uma exceção: a skill `organizar-specs` pode mudar a **estrutura** da spec, nunca o texto de um bullet. O projeto pode acrescentar regras próprias depois desse bloco, mas não reescrevê-lo.
 
-`verificar.py` **precisa** ficar em `<projeto>/.claude/skills/organizar-specs/verificar.py`: ele calcula a raiz do projeto subindo três níveis a partir do próprio arquivo. Em outro lugar, verifica o diretório errado. Para manter as skills atualizadas, prefira um submódulo git em `.claude/ptdd` com symlink para `.claude/skills/`; copiar à mão é aceitável, mas cada projeto fica com a sua versão.
+Nada das skills é copiado para o projeto: `verificar.py` vive no plugin e descobre a raiz do projeto pelo repositório git atual (ou pelo diretório corrente; `PTDD_RAIZ` sobrescreve). O hook do plugin cuida da injeção das regras no Claude Code; o `AGENTS.md` continua valendo para outros agentes.
 
-Depois: edite a spec (salve o arquivo) e rode `/implementar-specs`. Não precisa commitar antes — o agente lê o que mudou direto da árvore de trabalho e atualiza o código.
+Depois: edite a spec (salve o arquivo) e rode `/ptdd:implementar-specs`. Não precisa commitar antes — o agente lê o que mudou direto da árvore de trabalho e atualiza o código.
 
 ---
 
@@ -196,9 +203,9 @@ git diff HEAD -- specs     # staged + working tree
 
 Diff vazio significa que não há nada para implementar — nesse caso, **perguntar**, não alterar o código.
 
-O commit não faz parte do ciclo: basta salvar a spec e rodar `/implementar-specs`. Commitar é só baseline do `verificar.py` (ver abaixo), não passo do fluxo de implementação.
+O commit não faz parte do ciclo: basta salvar a spec e rodar `/ptdd:implementar-specs`. Commitar é só baseline do `verificar.py` (ver abaixo), não passo do fluxo de implementação.
 
-Reorganizar a spec (estrutura) e alterar a spec (requisito) nunca vão no mesmo commit. Se a spec estiver desarrumada, a ordem é: rodar `/organizar-specs`, commitar a reorganização sozinha (é a baseline que o `verificar.py` exige), e só então editar o requisito.
+Reorganizar a spec (estrutura) e alterar a spec (requisito) nunca vão no mesmo commit. Se a spec estiver desarrumada, a ordem é: rodar `/ptdd:organizar-specs`, commitar a reorganização sozinha (é a baseline que o `verificar.py` exige), e só então editar o requisito.
 
 ### A skill `organizar-specs`
 
@@ -220,10 +227,10 @@ A unidade de movimento é o **bloco**: um bullet mais tudo que está aninhado ab
 
 ## Verificação
 
-`verificar.py` compara `specs/` com o último commit e falha se um único bullet mudou de texto durante uma reorganização. É o que impede que a spec seja "ajustada" em vez de o código ser corrigido:
+`verificar.py` (no plugin, em `skills/organizar-specs/verificar.py`) compara `specs/` com o último commit e falha se um único bullet mudou de texto durante uma reorganização. É o que impede que a spec seja "ajustada" em vez de o código ser corrigido:
 
 ```
-$ python3 .claude/skills/organizar-specs/verificar.py
+$ python3 <diretório-do-plugin>/skills/organizar-specs/verificar.py
 FALHA specs/Pagina.pt  (2 blocos, 0 movidos)
 
 VIOLADO
@@ -261,9 +268,9 @@ Flags: `--base <ref>` (outra baseline), `--so-conteudo` (ignora taxonomia, só o
 
 O método começa pequeno: uma mestra, um artefato, e a regra no `AGENTS.md`. Não é preciso especificar o sistema inteiro antes de ganhar algo com ele.
 
+- [ ] plugin `ptdd` instalado (`/plugin marketplace add l31rb4g/ptdd` e `/plugin install ptdd@ptdd`)
 - [ ] `AGENTS.md` na raiz, com o bloco canônico
 - [ ] `specs/` na raiz, com as obrigatórias `Main.pt` (mestra curta — cinco bullets bons valem mais que cinquenta vagos) e `Glossario.pt`
-- [ ] `.claude/skills/` com as duas skills e o `verificar.py`
 - [ ] primeiro commit de `specs/` — sem ele não existe baseline nem verificação
 - [ ] um artefato especificado de ponta a ponta, como piloto
 - [ ] README e wiki passam a **apontar** para `specs/` em vez de duplicar regra

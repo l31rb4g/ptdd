@@ -1,6 +1,6 @@
 ---
 name: implementar-specs
-description: Vê o que mudou nas specs com o diff de `specs/` e implementa a mudança no código, sem nunca editar a spec. Use quando o usuário editar uma spec e pedir para "implementar a spec", "aplicar o diff das specs", "fazer o que a spec pede", ou invocar /implementar-specs.
+description: Vê o que mudou nas specs com o diff de `specs/` e implementa a mudança no código, sem nunca editar a spec. Use quando o usuário editar uma spec e pedir para "implementar a spec", "aplicar o diff das specs", "fazer o que a spec pede", ou invocar /ptdd:implementar-specs.
 ---
 
 # Implementar specs

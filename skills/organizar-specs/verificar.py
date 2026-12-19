@@ -14,11 +14,15 @@ Uso:
     python verificar.py --base HEAD~1
     python verificar.py specs/componentes/Pagina.pt
     python verificar.py --so-conteudo          # pula a checagem de taxonomia
+
+A raiz do projeto é `PTDD_RAIZ` (se definida), a raiz do repositório git atual
+ou o diretório corrente — o script pode morar no plugin, fora do projeto.
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -26,8 +30,24 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parents[3]
 EXTENSAO = '.pt'
+
+
+def acha_raiz() -> Path:
+    """Raiz do projeto: PTDD_RAIZ, raiz do repo git atual, ou o cwd."""
+    env = os.environ.get('PTDD_RAIZ')
+    if env:
+        return Path(env).resolve()
+    r = subprocess.run(
+        ['git', 'rev-parse', '--show-toplevel'],
+        capture_output=True, text=True,
+    )
+    if r.returncode == 0 and r.stdout.strip():
+        return Path(r.stdout.strip()).resolve()
+    return Path.cwd().resolve()
+
+
+RAIZ = acha_raiz()
 
 RE_HEAD = re.compile(r'^(#{1,6})\s+(?P<texto>.*?)\s*$')
 RE_BULLET = re.compile(r'^(?P<indent>[ \t]*)-[ \t]+(?P<texto>.*)$')

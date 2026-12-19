@@ -20,10 +20,15 @@ PTDD (Plain Text Driven Development) is a **method kit**, not an application. Th
 ## Commands
 
 ```bash
-# Verify a spec reorganization kept bullet text frozen (run from a project containing specs/)
-python3 skills/organizar-specs/verificar.py
-python3 skills/organizar-specs/verificar.py --base HEAD~1
-python3 skills/organizar-specs/verificar.py --so-conteudo specs/componentes/Pagina.pt
+# Verify a spec reorganization kept bullet text frozen
+# (run from the target project; the script resolves the project root from git/cwd)
+python3 /path/to/ptdd/skills/organizar-specs/verificar.py
+python3 /path/to/ptdd/skills/organizar-specs/verificar.py --base HEAD~1
+python3 /path/to/ptdd/skills/organizar-specs/verificar.py --so-conteudo specs/componentes/Pagina.pt
+
+# Validate the plugin/marketplace manifests
+claude plugin validate .
+claude plugin validate .claude-plugin/plugin.json
 
 # Browser control skill: one-time setup (creates env/ venv + downloads Chromium)
 bash skills/controlar-navegador/setup.sh
@@ -34,12 +39,14 @@ skills/controlar-navegador/env/bin/python skills/controlar-navegador/navegador.p
 
 ## Architecture
 
+- `.claude-plugin/plugin.json` + `.claude-plugin/marketplace.json` — plugin and single-plugin marketplace manifests; skills are discovered from `skills/` at the repo root. Installed as `/ptdd:implementar-specs` and `/ptdd:organizar-specs`.
+- `hooks/hooks.json` + `hooks/regras.py` — `SessionStart` hook that injects the canonical `AGENTS.md` block when the current project has a `specs/` directory.
 - `skills/implementar-specs/SKILL.md` — reads `git diff`/`git status --short specs` (uncommitted edits included), reads full changed specs, locates code by artifact name, implements only the diff, verifies, reports.
-- `skills/organizar-specs/SKILL.md` + `verificar.py` — normalizes spec structure. `verificar.py` parses `- ` bullets (including continuation lines, ignoring fenced blocks), canonical `##` sections and their order (`CANONICAS`/`CABECALHO`/`CAUDA`), compares against a git baseline, and exits 0/1/2 (OK / violation / cannot verify). The moving unit is a bullet plus its whole indented subtree.
+- `skills/organizar-specs/SKILL.md` + `verificar.py` — normalizes spec structure. `verificar.py` parses `- ` bullets (including continuation lines, ignoring fenced blocks), canonical `##` sections and their order (`CANONICAS`/`CABECALHO`/`CAUDA`), compares against a git baseline, and exits 0/1/2 (OK / violation / cannot verify). The moving unit is a bullet plus its whole indented subtree. It resolves the target project root via `PTDD_RAIZ`, `git rev-parse --show-toplevel`, or cwd, so it can live in the plugin outside the target project.
 - `skills/controlar-navegador/` — `navegador.py` (CLI, one command per call) talks over a Unix socket to `controle.py` (persistent headless Playwright Chromium daemon). Profile/state lives outside the skill directory under `${XDG_STATE_HOME:-~/.local/state}/controlar-navegador` (override with `NAVEGADOR_ESTADO`), never in git. Linux/macOS only.
 
 ## Gotchas
 
-- `verificar.py` resolves the project root as `Path(__file__).resolve().parents[3]`, so it **must** live at `<project>/.claude/skills/organizar-specs/verificar.py`; elsewhere it checks the wrong directory.
+- `verificar.py` resolves the project root from the current working directory's git repo (or cwd if not in git); run it from the target project. `PTDD_RAIZ` overrides. The skill references it via `${CLAUDE_SKILL_DIR}/verificar.py`.
 - Spec files use the `.pt` extension (`EXTENSAO = '.pt'` in `verificar.py`); the folder is still `specs/`.
 - `env/`, `__pycache__/`, `perfil/` are gitignored; the browser skill's `env/` is fully populated locally, so avoid searching inside it.
