@@ -8,9 +8,3 @@ Instruções para agentes de AI
   indentação, em que seção cada bloco mora), nunca o texto de um bullet
 - Comece a leitura pelo `specs/Main.pt` e depois `specs/Glossario.pt`
 - Se o código e a spec divergirem, o que muda é o código
-
-<!--
-Este arquivo vai na raiz de cada projeto que usa PTDD.
-O projeto pode acrescentar regras próprias DEPOIS deste bloco (containers,
-diretórios que não se mexe, etc.). As quatro primeiras regras não mudam.
--->

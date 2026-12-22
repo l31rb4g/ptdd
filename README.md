@@ -104,7 +104,7 @@ EOF
 cd ~/meu-projeto && git add -A && git commit -m "spec: primeira regra"
 ```
 
-O `AGENTS.md` é curto de propósito — é a regra, não o manual. Ele proíbe o agente de editar `specs/`, com uma exceção: a skill `organizar-specs` pode mudar a **estrutura** da spec, nunca o texto de um bullet. O projeto pode acrescentar regras próprias depois desse bloco, mas não reescrevê-lo.
+O `AGENTS.md` é curto de propósito — é a regra, não o manual. Ele proíbe o agente de editar `specs/`, com uma exceção: a skill `organizar-specs` pode mudar a **estrutura** da spec, nunca o texto de um bullet. As quatro primeiras regras não mudam. O projeto pode acrescentar regras próprias depois desse bloco — containers, diretórios que não se mexe, etc. —, mas não reescrevê-lo.
 
 Nada das skills é copiado para o projeto: `verificar.py` vive no plugin e descobre a raiz do projeto pelo repositório git atual (ou pelo diretório corrente; `PTDD_RAIZ` sobrescreve). O hook do plugin cuida da injeção das regras no Claude Code; o `AGENTS.md` continua valendo para outros agentes.
 
